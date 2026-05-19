@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FM Conference Team Trivia</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a1a;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .fm-gradient {
+    background: linear-gradient(135deg, #1a1a3e 0%, #0a0a1a 50%, #1a0a2e 100%);
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 40px 0 20px;
+  }
+
+  .header .fm-logo {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #8b5cf6;
+    margin-bottom: 8px;
+  }
+
+  .header h1 {
+    font-size: 32px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+
+  .header .subtitle {
+    color: #94a3b8;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* Scoreboard */
+  .scoreboard {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin: 24px 0;
+    padding: 16px;
+    background: rgba(139, 92, 246, 0.08);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 12px;
+  }
+
+  .score-item {
+    text-align: center;
+  }
+
+  .score-item .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+
+  .score-item .value {
+    font-size: 28px;
+    font-weight: 800;
+    color: #8b5cf6;
+  }
+
+  .score-item .value.gold { color: #f59e0b; }
+  .score-item .value.pink { color: #ec4899; }
+
+  /* Progress bar */
+  .progress-wrap {
+    margin: 16px 0;
+  }
+
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  /* Question card */
+  .question-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .q-top-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .q-category {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .q-year {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.06);
+    color: #94a3b8;
+    letter-spacing: 1px;
+  }
+
+  .cat-super-apps { background: rgba(139, 92, 246, 0.2); color: #a78bfa; }
+  .cat-risk { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+  .cat-tales { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+  .cat-dealing { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .cat-gold { background: rgba(234, 179, 8, 0.2); color: #fde047; }
+  .cat-singapore { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+
+  .q-text {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+
+  /* Options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 15px;
+  }
+
+  .option:hover:not(.disabled) {
+    background: rgba(139, 92, 246, 0.12);
+    border-color: rgba(139, 92, 246, 0.3);
+  }
+
+  .option .letter {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    background: rgba(255,255,255,0.06);
+    flex-shrink: 0;
+  }
+
+  .option.correct {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.5);
+  }
+
+  .option.correct .letter {
+    background: #10b981;
+    color: #fff;
+  }
+
+  .option.wrong {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.4);
+  }
+
+  .option.wrong .letter {
+    background: #ef4444;
+    color: #fff;
+  }
+
+  .option.disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .option.disabled.correct {
+    opacity: 1;
+  }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct-fb {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    color: #6ee7b7;
+  }
+
+  .feedback.wrong-fb {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+  }
+
+  /* Next button */
+  .next-btn {
+    display: none;
+    margin: 20px auto 0;
+    padding: 12px 36px;
+    background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .next-btn:hover { transform: scale(1.04); }
+  .next-btn.show { display: block; }
+
+  /* Results */
+  .results {
+    text-align: center;
+    padding: 50px 20px;
+    display: none;
+  }
+
+  .results.show { display: block; }
+
+  .results .emoji { font-size: 64px; margin-bottom: 16px; }
+
+  .results h2 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .results .final-score {
+    font-size: 48px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 16px 0;
+  }
+
+  .results .verdict {
+    color: #94a3b8;
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 500px;
+    margin: 0 auto 24px;
+  }
+
+  .restart-btn {
+    padding: 14px 40px;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .restart-btn:hover { transform: scale(1.04); }
+
+  /* Streak */
+  .streak-badge {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 8px 16px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fcd34d;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 10;
+  }
+
+  .streak-badge.show { opacity: 1; }
+
+  /* Timer */
+  .timer {
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 8px;
+  }
+
+  .timer .time {
+    font-weight: 700;
+    color: #8b5cf6;
+    font-size: 16px;
+  }
+
+  .timer .time.warning { color: #f59e0b; }
+  .timer .time.danger { color: #ef4444; }
+</style>
+</head>
+<body>
+<div class="fm-gradient">
+  <div class="container">
+    <div class="header">
+      <div class="fm-logo">Finance Magnates</div>
+      <h1>Conference Team Trivia</h1>
+      <div class="subtitle">Test your knowledge from FM sessions and panels</div>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score-item">
+        <div class="label">Score</div>
+        <div class="value" id="score">0</div>
+      </div>
+      <div class="score-item">
+        <div class="label">Streak</div>
+        <div class="value gold" id="streak">0</div>
+      </div>
+      <div class="score-item">
+        <div class="label">Best</div>
+        <div class="value pink" id="best">0</div>
+      </div>
+    </div>
+
+    <div class="timer">
+      <span id="timer-label">Time:</span> <span class="time" id="timer">20</span>s
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-text">
+        <span id="q-counter">Question 1 of 20</span>
+        <span id="q-percent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div id="quiz-area">
+      <div class="question-card" id="q-card">
+        <div class="q-top-row">
+          <div class="q-category" id="q-cat"></div>
+          <div class="q-year" id="q-year"></div>
+        </div>
+        <div class="q-text" id="q-text"></div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question &rarr;</button>
+    </div>
+
+    <div class="results" id="results">
+      <div class="emoji" id="r-emoji"></div>
+      <h2>Quiz Complete!</h2>
+      <div class="final-score" id="final-score"></div>
+      <div class="verdict" id="verdict"></div>
+      <button class="restart-btn" onclick="restart()">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<div class="streak-badge" id="streak-badge"></div>
+
+<script>
+const questions = [
+  // --- MARKET CAP & COMPANY DATA ---
+  {
+    cat: "super-apps", catLabel: "Fintech · 2025", year: 2025,
+    q: "As of mid-2025, what is Robinhood's approximate market cap?",
+    opts: ["$18 billion", "$58 billion", "$118 billion", "$210 billion"],
+    ans: 2,
+    explain: "Robinhood's market cap stood at approximately $118 billion, with a PE ratio of 55 reflecting its growth trajectory."
+  },
+  {
+    cat: "super-apps", catLabel: "Fintech · 2025", year: 2025,
+    q: "JP Morgan's market cap as of mid-2025 was approximately:",
+    opts: ["$420 billion", "$640 billion", "$860 billion", "$1.1 trillion"],
+    ans: 2,
+    explain: "JP Morgan had a market cap of approximately $860 billion with a modest PE ratio of about 16."
+  },
+  {
+    cat: "super-apps", catLabel: "Fintech · 2025", year: 2025,
+    q: "Interactive Brokers' market cap in 2025 sits closest to:",
+    opts: ["$45 billion", "$80 billion", "$110 billion", "$160 billion"],
+    ans: 2,
+    explain: "Interactive Brokers had a market cap of approximately $110 billion with a PE ratio of 34."
+  },
+  {
+    cat: "super-apps", catLabel: "Fintech · 2025", year: 2025,
+    q: "Swiss Quote was one of the top-performing stocks on the Swiss Stock Exchange. Its approximate market cap in 2025:",
+    opts: ["$2 billion CHF", "$8 billion CHF", "$18 billion CHF", "$35 billion CHF"],
+    ans: 1,
+    explain: "Swiss Quote's market cap was approximately 8 billion Swiss Francs, and it ranked among the top-performing stocks on the Swiss exchange."
+  },
+  // --- SUPER APP STRUCTURE ---
+  {
+    cat: "super-apps", catLabel: "Market Structure · 2025", year: 2025,
+    q: "In Asia, most financial super apps (WeChat Pay, Alipay, Grab) were originally built by:",
+    opts: ["Licensed banks expanding digitally", "Non-financial companies (e-commerce, ride-hailing)", "Government-backed fintech programs", "Crypto-native startups"],
+    ans: 1,
+    explain: "Unlike the West where financial players expand outward, Asian super apps started as non-financial platforms (Grab = ride-hailing, Alipay = e-commerce) and added financial services later."
+  },
+  {
+    cat: "super-apps", catLabel: "Market Structure · 2025", year: 2025,
+    q: "According to a Lloyds study cited in 2025, how many Brits had used an AI model for financial-related questions?",
+    opts: ["5 million", "12 million", "28 million", "42 million"],
+    ans: 2,
+    explain: "Lloyds published a study showing 28 million Brits had used an AI model for financial questions, highlighting the financial literacy gap that AI is starting to fill."
+  },
+  {
+    cat: "super-apps", catLabel: "Regulation · 2025", year: 2025,
+    q: "Which two US legislative acts were cited in 2025 as key signals of America's push toward stablecoin regulation?",
+    opts: ["Dodd-Frank and JOBS Act", "Clarity Act and Genius Act", "STABLE Act and Digital Asset Act", "MiCA and Travel Rule"],
+    ans: 1,
+    explain: "The Clarity Act and Genius Act were cited alongside SEC Chair Paul Atkins' pro-innovation stance as key signals of US stablecoin and digital asset regulatory direction."
+  },
+  // --- GOLD & METALS RISK ---
+  {
+    cat: "gold", catLabel: "Precious Metals · 2026", year: 2026,
+    q: "Strip out true multi-asset firms like IG and CMC. What gold concentration do most CFD brokers carry?",
+    opts: ["30-40% of volume", "50-60% of volume", "70%+ of volume", "Under 20% of volume"],
+    ans: 2,
+    explain: "Data from bridging providers like PrimeXM and oneZero shows most CFD brokers sit at 70%+ concentration in gold. During peak months, metals can reach 80-90% of turnover."
+  },
+  {
+    cat: "gold", catLabel: "Precious Metals · 2026", year: 2026,
+    q: "In October 2025, when silver was in contango, what was the annualized cost of holding a short silver CFD position?",
+    opts: ["About 15% of position value", "About 60% of position value", "About 160% of position value", "About 300% of position value"],
+    ans: 2,
+    explain: "During the October silver dislocation between spot and futures, the silver swap for short positions reached roughly 160% annualized, creating unprecedented pressure on hedging."
+  },
+  {
+    cat: "gold", catLabel: "Precious Metals · 2026", year: 2026,
+    q: "IC Markets can quote gold at 5-12 cents. During the same period, how wide were spreads on CME gold futures?",
+    opts: ["About 5-10 cents", "About 25-50 cents", "About $1 for 100 ounces", "About $3-5 for 100 ounces"],
+    ans: 2,
+    explain: "While IC Markets quoted 5-12 cents, CME futures spreads widened to around $1 for 100 ounces. This gap between retail CFD pricing and the underlying futures market is where real pricing risk lives."
+  },
+  {
+    cat: "gold", catLabel: "Precious Metals · 2026", year: 2026,
+    q: "Approximately what share of broker losses is attributed to pricing and size mismatches with large clients?",
+    opts: ["About 30%", "About 50%", "About 80%", "About 95%"],
+    ans: 2,
+    explain: "Analytics show roughly 80% of broker losses come from pricing and size mismatches, primarily with large clients, not the mass retail base."
+  },
+  {
+    cat: "gold", catLabel: "Broker Risk · 2026", year: 2026,
+    q: "A broker implements a $1M risk limit per instrument. Roughly what percentage of revenue does it still preserve in normal conditions?",
+    opts: ["About 30-40%", "About 50-55%", "About 70-75%", "About 90-95%"],
+    ans: 2,
+    explain: "Revenue analytics run for brokers show that even a $1M risk limit per instrument preserves roughly 70-75% of revenue, because spread and swap income dominate over directional risk-taking."
+  },
+  {
+    cat: "gold", catLabel: "Broker Risk · 2026", year: 2026,
+    q: "At a typical large broker, what share of the client base does the 'knowledge level zero' retail segment represent?",
+    opts: ["About 50-60%", "About 70-75%", "About 89-91%", "About 98%"],
+    ans: 2,
+    explain: "Client analytics models show knowledge level zero accounts for 89-91% of clients at most large brokers. The top 9%, especially the top 5%, can extract enormous value in range-bound markets."
+  },
+  {
+    cat: "gold", catLabel: "Broker Risk · 2026", year: 2026,
+    q: "At large brokers, what percentage of all transactions can EA (algorithmic) traders generate despite being fewer than 10% of clients?",
+    opts: ["15-20%", "25-30%", "40-50%", "60-70%"],
+    ans: 2,
+    explain: "Fewer than 10% of clients at larger brokers are EA users, yet they can generate 40-50% of all transactions. They are more spread-sensitive, which makes them easier to shift between instruments."
+  },
+  // --- BROKER REVENUE ---
+  {
+    cat: "risk", catLabel: "Broker Economics · 2025", year: 2025,
+    q: "According to XTB's head of dealing, what is the approximate revenue breakdown at a well-run CFD broker?",
+    opts: ["80% client losses, 10% spread, 10% swaps", "60% spread, 20% swaps, 20% market making", "40% spread, 40% market making, 20% swaps", "90% market making, 10% spread"],
+    ans: 1,
+    explain: "XTB's head of dealing cited roughly 60% from spreads, 20% from swaps, and 20% from market making. The common caricature that B-book economics = client losses is structurally incorrect."
+  },
+  {
+    cat: "risk", catLabel: "Broker Economics · 2026", year: 2026,
+    q: "What type of market environment is actually the MOST dangerous for brokers over a sustained period?",
+    opts: ["A sharp one-day crash", "A strong trending/rally market", "A range-bound, low-volatility market (slow bleed)", "A high-frequency flash crash"],
+    ans: 2,
+    explain: "Range-bound markets are the industry's worst enemy: spreads steadily drain P&L, rebates compound the drag, and the disciplined minority of traders can steadily extract value. In 2023, roughly 7-8 months of range conditions led to a spike in 'contract tear-ups.'"
+  },
+  // --- PRICING ENGINES & E-FX ---
+  {
+    cat: "risk", catLabel: "E-FX Infrastructure · 2026", year: 2026,
+    q: "In electronic FX, what does Jamie Rose (Isomiq) argue is the actual risk that banks are overlooking?",
+    opts: ["Counterparty credit risk", "Predictable, deterministic behavior in pricing engines that external participants can model", "Latency arbitrage from HFT firms", "Regulatory capital requirements"],
+    ans: 1,
+    explain: "Rose argues that when pricing behavior follows consistent, observable patterns, external participants can model a bank's price against the rest of the market. Predictability, not speed, is the vulnerability."
+  },
+  {
+    cat: "risk", catLabel: "E-FX Infrastructure · 2026", year: 2026,
+    q: "Why does high internalisation in FX actually INCREASE risk rather than reduce it?",
+    opts: ["It exposes the bank to more counterparty risk", "Any embedded bias in the internal price is amplified because it drives books, client fills, hedging, and models simultaneously", "It increases regulatory capital requirements", "It creates latency issues in execution"],
+    ans: 1,
+    explain: "When more flow is retained internally, the quality of the internal price matters more, not less. Any sequencing flaw or mechanical response is amplified across the entire internal book."
+  },
+  // --- DEALING DESK ---
+  {
+    cat: "dealing", catLabel: "Dealing Operations · 2025", year: 2025,
+    q: "Five years ago, markout analysis was an institutional-only metric. In 2025, retail brokers are now using it. Why does this matter?",
+    opts: ["It helps with marketing compliance", "It lets brokers understand whether their flow is toxic or profitable before sending it to LPs", "It reduces swap costs", "It improves client acquisition rates"],
+    ans: 1,
+    explain: "Markout analysis shows whether flow is informed/toxic or soft. Previously only institutional desks used it; now retail dealers can understand what they're sending to primes, improving communication between the two parties."
+  },
+  {
+    cat: "dealing", catLabel: "Dealing Operations · 2025", year: 2025,
+    q: "What is the key information gap between retail brokers and their institutional LPs that prime brokers must bridge?",
+    opts: ["Retail brokers see client identity but not flow toxicity from the LP's perspective; LPs see flow tags but not the underlying client", "Retail brokers don't know market prices", "LPs don't have access to spreads", "Both sides see identical metrics"],
+    ans: 0,
+    explain: "Retail brokers know exactly who the client is (KYC, relationship) but can't see how toxic the flow appears upstream. LPs see anonymous tags and metrics. Prime brokers sit in the middle bridging this informational asymmetry."
+  },
+  // --- MARKET HISTORY ---
+  {
+    cat: "tales", catLabel: "Market History · 1992", year: 1992,
+    q: "On Black Wednesday, UK interest rates moved through how many levels in a single day?",
+    opts: ["Two: 10% to 15%", "Three: 10% to 12% to 15%, then back to 12%", "Four: 8% to 10% to 12% to 15%", "Rates were cut, not raised"],
+    ans: 1,
+    explain: "On Black Wednesday (September 16, 1992), UK rates went from 10% to 12% to 15% and back to 12% in one session, as the government tried to defend sterling's position in the ERM."
+  },
+  {
+    cat: "tales", catLabel: "Market History · 1999", year: 1999,
+    q: "In 1999, how did retail clients primarily access prices and execute trades in spread betting?",
+    opts: ["Online platforms and mobile apps", "Phone-only, with prices available via Teletext or bank Reuters terminals", "Email-based order submission", "Through physical branch offices"],
+    ans: 1,
+    explain: "In 1999, all client trading was over the phone. Pricing was available only through Reuters terminals (if you worked at a bank) or Teletext. This was the pre-platform era of CFD/spread betting."
+  },
+  {
+    cat: "tales", catLabel: "Market Evolution · 2025", year: 2025,
+    q: "In London's institutional sales, who are the new counterparts that salespeople increasingly deal with instead of heads of trading?",
+    opts: ["Compliance officers", "Quants and systematic traders", "C-suite executives", "Retail relationship managers"],
+    ans: 1,
+    explain: "Over the past decade, institutional sales has shifted from dealing with heads of operations and heads of trading to quants who care less about the social element and more about whether the price is right."
+  },
+  // --- PHYSICAL GOLD APAC ---
+  {
+    cat: "singapore", catLabel: "APAC Gold Market · 2026", year: 2026,
+    q: "In Southeast Asian physical gold markets, retail customers typically buy gold quoted in:",
+    opts: ["Troy ounces, same as London", "Kilograms and grams, with pricing by purity (24k, 18k)", "Tael (traditional Chinese weight)", "US dollars per gram only"],
+    ans: 1,
+    explain: "Physical bullion brokers in Malaysia, Thailand, and Singapore serve retail customers who buy gold as a store of value, quoted in kilograms and grams with different purity pricing (24k, 18k), not the traditional troy ounce."
+  },
+  {
+    cat: "singapore", catLabel: "APAC Gold Market · 2026", year: 2026,
+    q: "Which Singapore banks entered the physical gold retail market in 2025-2026, previously dominated by OCBC?",
+    opts: ["Standard Chartered and HSBC", "DBS and OCBC expanded, plus UOB entered", "DBS and OCBC joined alongside the existing OB platform", "Citibank and Bank of Singapore"],
+    ans: 2,
+    explain: "Singapore's physical gold retail market was previously served only by one platform (OB). DBS and OCBC recently entered with similar product offerings for the retail crowd."
+  },
+  // --- M&A & INDUSTRY STRUCTURE ---
+  {
+    cat: "gold", catLabel: "Industry M&A · 2020s", year: 2020,
+    q: "FastMatch, the ECN, was sold to Euronext for approximately how much?",
+    opts: ["$45 million", "$90 million", "$180 million", "$350 million"],
+    ans: 2,
+    explain: "FastMatch was sold to Euronext for approximately $180 million, at a time when it had roughly $16 million in revenue and about $5 million EBITDA. There was also a failed attempt to sell to another exchange for $240 million."
+  },
+  {
+    cat: "risk", catLabel: "Industry Structure · 2025", year: 2025,
+    q: "In the CFD/retail brokerage industry, how many compliance staff were typical on a 200-person trading floor in the 1990s?",
+    opts: ["About 4 people", "About 15 people", "About 30 people", "Zero, it didn't exist yet"],
+    ans: 0,
+    explain: "In the mid-1990s, a 200-person trading floor at a firm like Credit Lyonnais Rouse had roughly 4 people in compliance and 4 in risk. Today, compliance staff often outnumber traders."
+  },
+  // --- LEVERAGE & SNB ---
+  {
+    cat: "gold", catLabel: "Risk Management · 2015-2026", year: 2015,
+    q: "After SNB (2015), the industry shifted away from over-hedging and pure A-book models. Why?",
+    opts: ["Hedging was too expensive", "Clients on extreme leverage could lose more than their deposits, leaving brokers liable to counterparties", "Regulators banned A-book models", "Technology couldn't support it"],
+    ans: 1,
+    explain: "SNB exposed a credit-risk mismatch: clients on extreme leverage lost more than their deposits, and brokers remained liable to their hedging counterparties. FXCM's losses were concentrated in this large-client, high-leverage profile."
+  }
+];
+
+let current = 0;
+let score = 0;
+let streak = 0;
+let best = 0;
+let timer = null;
+let timeLeft = 20;
+let shuffled = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startTimer() {
+  clearInterval(timer);
+  timeLeft = 20;
+  updateTimerDisplay();
+  timer = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      revealAnswer(-1);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timer');
+  el.textContent = timeLeft;
+  el.className = 'time' + (timeLeft <= 5 ? ' danger' : timeLeft <= 10 ? ' warning' : '');
+}
+
+function loadQuestion() {
+  const q = shuffled[current];
+  document.getElementById('q-cat').textContent = q.catLabel;
+  document.getElementById('q-cat').className = 'q-category cat-' + q.cat;
+  document.getElementById('q-year').textContent = q.year;
+  document.getElementById('q-text').textContent = q.q;
+
+  const optDiv = document.getElementById('options');
+  optDiv.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    div.onclick = () => revealAnswer(i);
+    optDiv.appendChild(div);
+  });
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').className = 'next-btn';
+  document.getElementById('q-counter').textContent = `Question ${current + 1} of ${shuffled.length}`;
+  document.getElementById('q-percent').textContent = Math.round((current / shuffled.length) * 100) + '%';
+  document.getElementById('progress').style.width = (current / shuffled.length * 100) + '%';
+
+  startTimer();
+}
+
+function revealAnswer(chosen) {
+  clearInterval(timer);
+  const q = shuffled[current];
+  const opts = document.querySelectorAll('.option');
+
+  opts.forEach((opt, i) => {
+    opt.classList.add('disabled');
+    opt.onclick = null;
+    if (i === q.ans) opt.classList.add('correct');
+    if (i === chosen && chosen !== q.ans) opt.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  const isCorrect = chosen === q.ans;
+  let points = 0;
+
+  if (isCorrect) {
+    points = 100 + (timeLeft * 5);
+    streak++;
+    if (streak > best) best = streak;
+    if (streak >= 2) points += streak * 25;
+    score += points;
+    fb.className = 'feedback correct-fb show';
+    fb.innerHTML = `<strong>+${points} pts!</strong> ${q.explain}`;
+  } else {
+    streak = 0;
+    fb.className = 'feedback wrong-fb show';
+    fb.innerHTML = `<strong>Incorrect.</strong> ${q.explain}`;
+  }
+
+  document.getElementById('score').textContent = score;
+  document.getElementById('streak').textContent = streak;
+  document.getElementById('best').textContent = best;
+
+  const badge = document.getElementById('streak-badge');
+  if (streak >= 3) {
+    badge.textContent = streak >= 5 ? `🔥🔥 ${streak}x STREAK!` : `🔥 ${streak}x streak!`;
+    badge.classList.add('show');
+    setTimeout(() => badge.classList.remove('show'), 2000);
+  }
+
+  document.getElementById('next-btn').className = 'next-btn show';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= shuffled.length) {
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-area').style.display = 'none';
+  document.querySelector('.scoreboard').style.display = 'none';
+  document.querySelector('.timer').style.display = 'none';
+  document.querySelector('.progress-wrap').style.display = 'none';
+
+  const r = document.getElementById('results');
+  r.classList.add('show');
+
+  const max = shuffled.length * 200;
+  const pct = Math.round(score / max * 100);
+
+  let emoji, verdict;
+  if (pct >= 90) { emoji = '🏆'; verdict = "Outstanding. You know these sessions better than some of the speakers."; }
+  else if (pct >= 70) { emoji = '🥇'; verdict = "Solid. You clearly pay attention during panels. Jonathan would be impressed."; }
+  else if (pct >= 50) { emoji = '👏'; verdict = "Not bad! You've absorbed a decent amount. A few more panels and you'll be dangerous."; }
+  else if (pct >= 30) { emoji = '📚'; verdict = "Room to grow. Time to rewatch some recordings and hit the transcripts."; }
+  else { emoji = '😅'; verdict = "Were you in the pub during these panels? Time to study up."; }
+
+  document.getElementById('r-emoji').textContent = emoji;
+  document.getElementById('final-score').textContent = `${score} pts`;
+  document.getElementById('verdict').textContent = verdict + ` (Best streak: ${best})`;
+}
+
+function restart() {
+  current = 0; score = 0; streak = 0; best = 0;
+  document.getElementById('score').textContent = 0;
+  document.getElementById('streak').textContent = 0;
+  document.getElementById('best').textContent = 0;
+  document.getElementById('quiz-area').style.display = 'block';
+  document.querySelector('.scoreboard').style.display = 'flex';
+  document.querySelector('.timer').style.display = 'block';
+  document.querySelector('.progress-wrap').style.display = 'block';
+  document.getElementById('results').classList.remove('show');
+  shuffled = shuffle(questions);
+  loadQuestion();
+}
+
+// Init
+shuffled = shuffle(questions);
+loadQuestion();
+</script>
+</body>
+</html>
